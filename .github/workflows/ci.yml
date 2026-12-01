@@ -1,0 +1,46 @@
+name: CI - Quarkus Microservice
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gradle
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven
+
+      - name: Grant execute permission for Maven wrapper
+        run: chmod +x ./mvnw
+
+      - name: Run Maven tests
+        run: ./mvnw test
+
+      - name: Verify .hermes.md is excluded
+        run: |
+          if grep -q '.hermes.md' .github/workflows/ci.yml; then
+            echo "WARNING: .hermes.md referenced in CI workflow"
+          else
+            echo ".hermes.md properly excluded from CI workflow"
+          fi
