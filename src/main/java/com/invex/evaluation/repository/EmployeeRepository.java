@@ -10,14 +10,15 @@ import java.util.Optional;
 
 /**
  * Repository for Employee entity using PanacheRepository pattern.
+ * Concrete class to enable clean Mockito mocking in tests.
  */
 @ApplicationScoped
-public interface EmployeeRepository extends PanacheRepository<Employee> {
+public class EmployeeRepository implements PanacheRepository<Employee> {
 
     /**
      * Finds all employees with pagination.
      */
-    default List<Employee> findAllPaged(int page, int size) {
+    public List<Employee> findAllPaged(int page, int size) {
         return findAll(Sort.by("id"))
             .page(Page.of(page, size))
             .list();
@@ -26,14 +27,14 @@ public interface EmployeeRepository extends PanacheRepository<Employee> {
     /**
      * Counts all employees.
      */
-    default long countAllEmployees() {
+    public long countAllEmployees() {
         return count();
     }
 
     /**
      * Searches employees by name (case-insensitive partial match on firstName or middleName).
      */
-    default List<Employee> searchByName(String name) {
+    public List<Employee> searchByName(String name) {
         String searchPattern = "%" + name.toLowerCase() + "%";
         return find("LOWER(firstName) LIKE ?1 OR LOWER(middleName) LIKE ?1", searchPattern)
             .list();
@@ -42,7 +43,7 @@ public interface EmployeeRepository extends PanacheRepository<Employee> {
     /**
      * Searches employees by name with pagination.
      */
-    default List<Employee> searchByNamePaged(String name, int page, int size) {
+    public List<Employee> searchByNamePaged(String name, int page, int size) {
         String searchPattern = "%" + name.toLowerCase() + "%";
         return find("LOWER(firstName) LIKE ?1 OR LOWER(middleName) LIKE ?1", searchPattern)
             .page(Page.of(page, size))
@@ -52,15 +53,10 @@ public interface EmployeeRepository extends PanacheRepository<Employee> {
     /**
      * Counts employees matching the search name.
      */
-    default long countByName(String name) {
+    public long countByName(String name) {
         String searchPattern = "%" + name.toLowerCase() + "%";
         return count("LOWER(firstName) LIKE ?1 OR LOWER(middleName) LIKE ?1", searchPattern);
     }
 
-    /**
-     * Finds an employee by ID, returning Optional.
-     */
-    default Optional<Employee> findByIdOptional(Long id) {
-        return findByIdOptional(id);
-    }
+    // findByIdOptional(Long id) is inherited from PanacheRepository - no override needed
 }
