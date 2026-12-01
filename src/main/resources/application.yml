@@ -160,6 +160,7 @@ quarkus:
           enabled: true
           plain-text: true
           users:
+            admin: ${ADMIN_PASSWORD:invex2026}
             ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
     # Liquibase configuration for production (MySQL)
     liquibase:
