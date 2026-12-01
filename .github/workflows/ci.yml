@@ -31,11 +31,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven
 
-      - name: Grant execute permission for Maven wrapper
-        run: chmod +x ./mvnw
-
       - name: Run Maven tests
-        run: ./mvnw test
+        run: mvn -B test
 
       - name: Verify .hermes.md is excluded
         run: |
