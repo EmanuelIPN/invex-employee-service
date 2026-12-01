@@ -2,9 +2,9 @@ package com.invex.evaluation.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.invex.evaluation.constant.AppConstants;
+import com.invex.evaluation.validation.ValidBirthDate;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
@@ -36,7 +36,7 @@ public record EmployeeRequest(
     String gender,
 
     @NotNull(message = "Birth date is required")
-    @Past(message = "Birth date must be in the past")
+    @ValidBirthDate
     @JsonFormat(pattern = AppConstants.BIRTH_DATE_PATTERN)
     @Pattern(regexp = "^\\d{2}-\\d{2}-\\d{4}$", message = "Birth date must be in format dd-MM-yyyy")
     String birthDate,
