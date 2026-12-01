@@ -5,12 +5,12 @@ import com.invex.evaluation.dto.EmployeeResponse;
 import com.invex.evaluation.dto.EmployeeUpdateRequest;
 import com.invex.evaluation.entity.Employee;
 import com.invex.evaluation.exception.EmployeeNotFoundException;
+import com.invex.evaluation.exception.ValidationException;
 import com.invex.evaluation.mapper.EmployeeMapper;
 import com.invex.evaluation.repository.EmployeeRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import jakarta.validation.Validator;
 import java.util.List;
 import java.util.Set;
@@ -55,7 +55,7 @@ public class EmployeeService {
      * Creates a single employee.
      */
     @Transactional
-    public EmployeeResponse createEmployee(@Valid EmployeeRequest request) {
+    public EmployeeResponse createEmployee(EmployeeRequest request) {
         validateRequest(request);
         Employee employee = EmployeeMapper.toEntity(request);
         employeeRepository.persist(employee);
@@ -66,7 +66,7 @@ public class EmployeeService {
      * Creates multiple employees.
      */
     @Transactional
-    public List<EmployeeResponse> createEmployees(@Valid List<EmployeeRequest> requests) {
+    public List<EmployeeResponse> createEmployees(List<EmployeeRequest> requests) {
         for (EmployeeRequest request : requests) {
             validateRequest(request);
         }
@@ -119,7 +119,7 @@ public class EmployeeService {
     private void validateRequest(EmployeeRequest request) {
         Set<jakarta.validation.ConstraintViolation<EmployeeRequest>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
-            throw new com.invex.evaluation.exception.ValidationException("Validation failed", violations);
+            throw new ValidationException("Validation failed", violations);
         }
     }
 }

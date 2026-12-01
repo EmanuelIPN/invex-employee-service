@@ -17,9 +17,15 @@ quarkus:
       generation: drop-and-create
     log:
       sql: true
+  security:
+    users:
+      embedded:
+        enabled: true
+        plain-text: true
+        users:
+          ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
   http:
     auth:
-      basic: true
       permission:
         health-permit:
           paths: "/q/health*"
@@ -47,9 +53,15 @@ quarkus:
         generation: drop-and-create
       log:
         sql: true
+    security:
+      users:
+        embedded:
+          enabled: true
+          plain-text: true
+          users:
+            admin: invex2026
     http:
       auth:
-        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -77,9 +89,16 @@ quarkus:
         generation: drop-and-create
       log:
         sql: false
+    security:
+      users:
+        embedded:
+          enabled: true
+          plain-text: true
+          users:
+            admin: invex2026
+            testuser: testpass
     http:
       auth:
-        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -107,9 +126,15 @@ quarkus:
         generation: none
       log:
         sql: false
+    security:
+      users:
+        embedded:
+          enabled: true
+          plain-text: true
+          users:
+            ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
     http:
       auth:
-        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -123,8 +148,3 @@ quarkus:
           root-permit:
             paths: "/"
             policy: permit
-    security:
-      users:
-        file:
-          realm: "Quarkus"
-          path: "users.properties"

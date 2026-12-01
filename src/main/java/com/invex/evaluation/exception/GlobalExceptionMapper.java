@@ -16,6 +16,7 @@ import org.jboss.logging.Logger;
 /**
  * Global exception mapper that converts exceptions to standardized JSON error responses.
  * Equivalent to @ServerExceptionMapper in Quarkus.
+ * Handles both ConstraintViolationException (bean validation) and MethodConstraintViolationException (method validation).
  */
 @Provider
 public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
@@ -30,9 +31,24 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
             return buildResponse(appException.getStatusCode(), appException.getErrorCode(), appException.getMessage(), null);
         }
 
+        // Handle bean validation exceptions (DTO field validation)
         if (exception instanceof ConstraintViolationException cve) {
             Map<String, List<String>> validationErrors = extractValidationErrors(cve.getConstraintViolations());
             return buildResponse(Response.Status.BAD_REQUEST.getStatusCode(), "VALIDATION_ERROR", "Validation failed", validationErrors);
+        }
+
+        // Handle method validation exceptions (controller parameter validation)
+        if (exception.getClass().getSimpleName().contains("MethodConstraintViolationException")) {
+            // Use reflection to handle this exception type which may not be available at compile time
+            try {
+                java.lang.reflect.Method getConstraintViolations = exception.getClass().getMethod("getConstraintViolations");
+                @SuppressWarnings("unchecked")
+                Set<ConstraintViolation<?>> violations = (Set<ConstraintViolation<?>>) getConstraintViolations.invoke(exception);
+                Map<String, List<String>> validationErrors = extractValidationErrors(violations);
+                return buildResponse(Response.Status.BAD_REQUEST.getStatusCode(), "VALIDATION_ERROR", "Validation failed", validationErrors);
+            } catch (Exception e) {
+                LOG.warn("Failed to extract method constraint violations", e);
+            }
         }
 
         if (exception instanceof jakarta.persistence.EntityNotFoundException) {
