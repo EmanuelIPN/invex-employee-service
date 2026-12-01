@@ -1,0 +1,259 @@
+openapi: 3.0.3
+info:
+  title: Invex Employee Microservice API
+  version: 1.0.0
+  description: REST API for managing employees in the Invex evaluation system
+  contact:
+    name: Invex Evaluation Team
+    email: evaluation@invex.com
+servers:
+  - url: http://localhost:8080
+    description: Development server
+  - url: https://api.invex.com
+    description: Production server
+paths:
+  /employees:
+    get:
+      summary: List all employees
+      operationId: getAllEmployees
+      responses:
+        '200':
+          description: Successful response with list of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+      tags:
+        - employees
+    post:
+      summary: Create a new employee
+      operationId: createEmployee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/Employee'
+                - type: array
+                  items:
+                    $ref: '#/components/schemas/Employee'
+      responses:
+        '201':
+          description: Employee created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          description: Invalid input validation error
+      tags:
+        - employees
+    put:
+      summary: Update an existing employee (partial or full)
+      operationId: updateEmployee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Employee ID
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeUpdateRequest'
+      responses:
+        '200':
+          description: Employee updated successfully
+        '404':
+          description: Employee not found
+      tags:
+        - employees
+  /employees/search:
+    get:
+      summary: Search employees by name (case-insensitive partial match)
+      operationId: searchEmployees
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: Name to search for (firstName or middleName)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results matching the name
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Employee'
+      tags:
+        - employees
+  /employees/{id}:
+    get:
+      summary: Get employee by ID
+      operationId: getEmployeeById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Employee ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Employee found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '404':
+          description: Employee not found
+      tags:
+        - employees
+components:
+  schemas:
+    Employee:
+      type: object
+      description: Employee entity representation
+      required:
+        - id
+        - firstName
+        - paternalLastName
+      properties:
+        id:
+          type: integer
+          description: Unique identifier
+          format: integer
+        firstName:
+          type: string
+          description: Employee's first name
+          maxLength: 100
+        middleName:
+          type: string
+          description: Employee's middle name
+          maxLength: 100
+        paternalLastName:
+          type: string
+          description: Employee's paternal last name
+          maxLength: 100
+        maternalLastName:
+          type: string
+          description: Employee's maternal last name
+          maxLength: 100
+          nullable: true
+        age:
+          type: integer
+          description: Employee's age
+          minimum: 0
+          maximum: 150
+        gender:
+          type: string
+          description: Employee's gender
+          maxLength: 20
+        birthDate:
+          type: string
+          format: date
+          description: Employee's birth date (dd-MM-yyyy)
+          pattern: '^\d{2}-\d{2}-\d{4}$'
+        position:
+          type: string
+          description: Employee's position
+          maxLength: 100
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when employee was created
+        active:
+          type: boolean
+          description: Whether the employee is active
+    EmployeeUpdateRequest:
+      type: object
+      description: Request DTO for updating an employee
+      properties:
+        firstName:
+          type: string
+          description: Employee's first name
+          maxLength: 100
+        middleName:
+          type: string
+          description: Employee's middle name
+          maxLength: 100
+        paternalLastName:
+          type: string
+          description: Employee's paternal last name
+          maxLength: 100
+        maternalLastName:
+          type: string
+          description: Employee's maternal last name
+          maxLength: 100
+          nullable: true
+        age:
+          type: integer
+          description: Employee's age
+          minimum: 0
+          maximum: 150
+          nullable: true
+        gender:
+          type: string
+          description: Employee's gender
+          maxLength: 20
+          nullable: true
+        birthDate:
+          type: string
+          format: date
+          description: Employee's birth date
+          nullable: true
+        position:
+          type: string
+          description: Employee's position
+          maxLength: 100
+          nullable: true
+      additionalProperties: false
+      nullable: true
+    ErrorResponse:
+      type: object
+      description: Standardized error response
+      required:
+        - timestamp
+        - status
+        - error
+        - message
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+          description: HTTP status code
+        error:
+          type: string
+          description: Error reason phrase
+        message:
+          type: string
+          description: Human-readable error message
+        validationErrors:
+          type: object
+          description: Field-level validation errors
+          additionalProperties:
+            type: string
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+  - name: employees
+    description: Employee management operations
+security:
+  - basicAuth: []
