@@ -1,5 +1,7 @@
 package com.invex.evaluation.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.invex.evaluation.dto.EmployeeRequest;
 import com.invex.evaluation.dto.EmployeeResponse;
 import com.invex.evaluation.dto.EmployeeUpdateRequest;
@@ -31,6 +33,9 @@ public class EmployeeController {
     @Inject
     EmployeeService employeeService;
 
+    @Inject
+    ObjectMapper objectMapper;
+
     /**
      * Gets all employees with pagination.
      */
@@ -59,16 +64,18 @@ public class EmployeeController {
     /**
      * Creates one or multiple employees.
      * Accepts either a single JSON object or a JSON array.
+     * Uses ObjectMapper for reliable deserialization.
      */
     @POST
-    public Response createEmployees(@Valid Object requestBody) {
-        if (requestBody instanceof List<?> list) {
-            @SuppressWarnings("unchecked")
-            List<EmployeeRequest> requests = (List<EmployeeRequest>) list;
+    public Response createEmployees(JsonNode requestBody) {
+        if (requestBody.isArray()) {
+            List<EmployeeRequest> requests = objectMapper.convertValue(requestBody,
+                objectMapper.getTypeFactory().constructCollectionType(List.class, EmployeeRequest.class));
             List<EmployeeResponse> responses = employeeService.createEmployees(requests);
             return Response.status(Response.Status.CREATED).entity(responses).build();
-        } else if (requestBody instanceof EmployeeRequest singleRequest) {
-            EmployeeResponse response = employeeService.createEmployee(singleRequest);
+        } else if (requestBody.isObject()) {
+            EmployeeRequest request = objectMapper.convertValue(requestBody, EmployeeRequest.class);
+            EmployeeResponse response = employeeService.createEmployee(request);
             return Response.status(Response.Status.CREATED).entity(response).build();
         } else {
             throw new IllegalArgumentException("Request body must be a single employee object or an array of employees");

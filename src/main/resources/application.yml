@@ -17,6 +17,22 @@ quarkus:
       generation: drop-and-create
     log:
       sql: true
+  http:
+    auth:
+      basic: true
+      permission:
+        health-permit:
+          paths: "/q/health*"
+          policy: permit
+        openapi-permit:
+          paths: "/q/openapi*"
+          policy: permit
+        swagger-permit:
+          paths: "/q/swagger-ui*"
+          policy: permit
+        root-permit:
+          paths: "/"
+          policy: permit
 
 "%dev":
   quarkus:
@@ -31,6 +47,22 @@ quarkus:
         generation: drop-and-create
       log:
         sql: true
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
 
 "%test":
   quarkus:
@@ -45,6 +77,22 @@ quarkus:
         generation: drop-and-create
       log:
         sql: false
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
 
 "%prod":
   quarkus:
@@ -59,14 +107,24 @@ quarkus:
         generation: none
       log:
         sql: false
-
-  security:
-    basic-auth:
-      enabled: true
-    users:
-      admin: invex2026
-    roles-allowed:
-      "/q/health*": ""
-      "/q/openapi*": ""
-      "/q/swagger-ui*": ""
-      "/": ""
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
+    security:
+      users:
+        file:
+          realm: "Quarkus"
+          path: "users.properties"

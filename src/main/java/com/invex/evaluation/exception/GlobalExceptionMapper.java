@@ -11,11 +11,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.jboss.logging.Logger;
 
 /**
  * Global exception mapper that converts exceptions to standardized JSON error responses.
+ * Equivalent to @ServerExceptionMapper in Quarkus.
  */
 @Provider
 public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
@@ -32,19 +32,19 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
 
         if (exception instanceof ConstraintViolationException cve) {
             Map<String, List<String>> validationErrors = extractValidationErrors(cve.getConstraintViolations());
-            return buildResponse(400, "VALIDATION_ERROR", "Validation failed", validationErrors);
+            return buildResponse(Response.Status.BAD_REQUEST.getStatusCode(), "VALIDATION_ERROR", "Validation failed", validationErrors);
         }
 
         if (exception instanceof jakarta.persistence.EntityNotFoundException) {
-            return buildResponse(404, "NOT_FOUND", exception.getMessage(), null);
+            return buildResponse(Response.Status.NOT_FOUND.getStatusCode(), "NOT_FOUND", exception.getMessage(), null);
         }
 
         if (exception instanceof IllegalArgumentException) {
-            return buildResponse(400, "BAD_REQUEST", exception.getMessage(), null);
+            return buildResponse(Response.Status.BAD_REQUEST.getStatusCode(), "BAD_REQUEST", exception.getMessage(), null);
         }
 
         // Generic server error
-        return buildResponse(500, "INTERNAL_SERVER_ERROR", "An unexpected error occurred", null);
+        return buildResponse(Response.Status.INTERNAL_SERVER_ERROR.getStatusCode(), "INTERNAL_SERVER_ERROR", "An unexpected error occurred", null);
     }
 
     private Response buildResponse(int status, String error, String message, Map<String, List<String>> validationErrors) {
@@ -59,7 +59,7 @@ public class GlobalExceptionMapper implements ExceptionMapper<Throwable> {
         for (ConstraintViolation<?> violation : violations) {
             String propertyPath = violation.getPropertyPath().toString();
             String fieldName = propertyPath.substring(propertyPath.lastIndexOf('.') + 1);
-            errors.computeIfAbsent(fieldName, k -> new java.util.ArrayList<>()).add(violation.getMessage());
+            errors.computeIfAbsent(fieldName, k -> new ArrayList<>()).add(violation.getMessage());
         }
         return errors;
     }
