@@ -1,5 +1,8 @@
-*
-!target/*-runner
-!target/*-runner.jar
-!target/lib/*
-!target/quarkus-app/*
+target/
+.git/
+.hermes.md
+.env
+.DS_Store
+.idea/
+.vscode/
+*.log

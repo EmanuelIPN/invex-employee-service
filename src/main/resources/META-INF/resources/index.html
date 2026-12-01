@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invex Employee Microservice</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; line-height: 1.6; color: #333; }
+        h1 { color: #2c3e50; }
+        .endpoint { background: #f8f9fa; padding: 10px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #3498db; }
+        .code { font-family: monospace; background: #e9ecef; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>Invex Employee Microservice</h1>
+    <p>REST API for managing employees in the Invex evaluation system</p>
+    
+    <h2>Available Endpoints</h2>
+    
+    <div class="endpoint">
+        <span class="code">GET /employees</span> - List all employees
+    </div>
+    
+    <div class="endpoint">
+        <span class="code">GET /employees/{id}</span> - Get employee by ID
+    </div>
+    
+    <div class="endpoint">
+        <span class="code">POST /employees</span> - Create a new employee (accepts single object or JSON array)
+    </div>
+    
+    <div class="endpoint">
+        <span class="code">PUT /employees/{id}</span> - Update employee (partial or full)
+    </div>
+    
+    <div class="endpoint">
+        <span class="code">DELETE /employees/{id}</span> - Delete employee by ID
+    </div>
+    
+    <div class="endpoint">
+        <span class="code">GET /employees/search?name={name}</span> - Search employees by name
+    </div>
+    
+    <h2>Authentication</h2>
+    <p>HTTP Basic Auth is enabled. Use credentials: <code>admin / invex2026</code></p>
+    
+    <p>Public endpoints (no auth required): <code>/</code>, <code>/q/health*</code>, <code>/q/openapi*</code>, <code>/q/swagger-ui*</code></p>
+</body>
+</html>

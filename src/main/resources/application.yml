@@ -1,0 +1,168 @@
+quarkus:
+  application:
+    name: invex-employee-service
+  log:
+    level: INFO
+    console:
+      enabled: true
+      format: "%d{HH:mm:ss} %-5p [%c{2.}] %s%e%n"
+  datasource:
+    db-kind: h2
+    username: sa
+    password: ""
+    jdbc:
+      url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
+  hibernate-orm:
+    schema-management:
+      strategy: drop-and-create
+    log:
+      sql: true
+  # HTTP Basic Auth configuration using Elytron
+  http:
+    auth:
+      basic: true
+      permission:
+        health-permit:
+          paths: "/q/health*"
+          policy: permit
+        openapi-permit:
+          paths: "/q/openapi*"
+          policy: permit
+        swagger-permit:
+          paths: "/q/swagger-ui*"
+          policy: permit
+        root-permit:
+          paths: "/"
+          policy: permit
+        employees-auth:
+          paths: "/employees*"
+          policy: authenticated
+  # Embedded users for authentication
+  security:
+    users:
+      embedded:
+        enabled: true
+        plain-text: true
+        users:
+          ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
+  # Liquibase configuration for dev/test (H2)
+  liquibase:
+    migrate-at-start: true
+    change-log: db/changelog/db.changelog-master.yml
+
+"%dev":
+  quarkus:
+    datasource:
+      db-kind: h2
+      username: sa
+      password: ""
+      jdbc:
+        url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
+    hibernate-orm:
+      schema-management:
+        strategy: drop-and-create
+      log:
+        sql: true
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
+    liquibase:
+      migrate-at-start: true
+      change-log: db/changelog/db.changelog-master.yml
+
+"%test":
+  quarkus:
+    datasource:
+      db-kind: h2
+      username: sa
+      password: ""
+      jdbc:
+        url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
+    hibernate-orm:
+      schema-management:
+        strategy: drop-and-create
+      log:
+        sql: false
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
+    liquibase:
+      migrate-at-start: true
+      change-log: db/changelog/db.changelog-master.yml
+
+"%prod":
+  quarkus:
+    datasource:
+      db-kind: mysql
+      username: ${DB_USERNAME}
+      password: ${DB_PASSWORD}
+      jdbc:
+        url: ${DB_JDBC_URL}
+    hibernate-orm:
+      schema-management:
+        strategy: none
+      log:
+        sql: false
+    http:
+      auth:
+        basic: true
+        permission:
+          health-permit:
+            paths: "/q/health*"
+            policy: permit
+          openapi-permit:
+            paths: "/q/openapi*"
+            policy: permit
+          swagger-permit:
+            paths: "/q/swagger-ui*"
+            policy: permit
+          root-permit:
+            paths: "/"
+            policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
+    security:
+      users:
+        embedded:
+          enabled: true
+          plain-text: true
+          users:
+            admin: ${ADMIN_PASSWORD:invex2026}
+            ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
+    # Liquibase configuration for production (MySQL)
+    liquibase:
+      migrate-at-start: true
+      change-log: db/changelog/db.changelog-master.yml
