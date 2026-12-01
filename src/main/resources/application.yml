@@ -4,7 +4,7 @@ quarkus:
   log:
     level: INFO
     console:
-      enable: true
+      enabled: true
       format: "%d{HH:mm:ss} %-5p [%c{2.}] %s%e%n"
   datasource:
     db-kind: h2
@@ -13,19 +13,14 @@ quarkus:
     jdbc:
       url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
   hibernate-orm:
-    database:
-      generation: drop-and-create
+    schema-management:
+      strategy: drop-and-create
     log:
       sql: true
-  security:
-    users:
-      embedded:
-        enabled: true
-        plain-text: true
-        users:
-          ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
+  # HTTP Basic Auth configuration using Elytron
   http:
     auth:
+      basic: true
       permission:
         health-permit:
           paths: "/q/health*"
@@ -39,6 +34,17 @@ quarkus:
         root-permit:
           paths: "/"
           policy: permit
+        employees-auth:
+          paths: "/employees*"
+          policy: authenticated
+  # Embedded users for authentication
+  security:
+    users:
+      embedded:
+        enabled: true
+        plain-text: true
+        users:
+          ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
 
 "%dev":
   quarkus:
@@ -49,19 +55,13 @@ quarkus:
       jdbc:
         url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
     hibernate-orm:
-      database:
-        generation: drop-and-create
+      schema-management:
+        strategy: drop-and-create
       log:
         sql: true
-    security:
-      users:
-        embedded:
-          enabled: true
-          plain-text: true
-          users:
-            admin: invex2026
     http:
       auth:
+        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -75,6 +75,9 @@ quarkus:
           root-permit:
             paths: "/"
             policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
 
 "%test":
   quarkus:
@@ -85,20 +88,13 @@ quarkus:
       jdbc:
         url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
     hibernate-orm:
-      database:
-        generation: drop-and-create
+      schema-management:
+        strategy: drop-and-create
       log:
         sql: false
-    security:
-      users:
-        embedded:
-          enabled: true
-          plain-text: true
-          users:
-            admin: invex2026
-            testuser: testpass
     http:
       auth:
+        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -112,6 +108,9 @@ quarkus:
           root-permit:
             paths: "/"
             policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
 
 "%prod":
   quarkus:
@@ -122,19 +121,13 @@ quarkus:
       jdbc:
         url: ${DB_JDBC_URL}
     hibernate-orm:
-      database:
-        generation: none
+      schema-management:
+        strategy: none
       log:
         sql: false
-    security:
-      users:
-        embedded:
-          enabled: true
-          plain-text: true
-          users:
-            ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
     http:
       auth:
+        basic: true
         permission:
           health-permit:
             paths: "/q/health*"
@@ -148,3 +141,13 @@ quarkus:
           root-permit:
             paths: "/"
             policy: permit
+          employees-auth:
+            paths: "/employees*"
+            policy: authenticated
+    security:
+      users:
+        embedded:
+          enabled: true
+          plain-text: true
+          users:
+            ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}

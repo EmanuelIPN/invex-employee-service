@@ -20,6 +20,9 @@ import static org.hamcrest.Matchers.*;
 /**
  * Endpoint integration tests for EmployeeController.
  * Tests all REST endpoints with real HTTP requests.
+ * 
+ * Security configuration: /employees* requires authentication (policy=authenticated).
+ * /q/health*, /q/openapi*, /q/swagger-ui*, and / are accessible without auth (policy=permit).
  */
 @QuarkusTest
 class EmployeeControllerEndpointTest {
@@ -27,8 +30,6 @@ class EmployeeControllerEndpointTest {
     @Inject
     EmployeeRepository employeeRepository;
 
-    // Test profile uses admin:invex2026
-    private static final String AUTH = "Basic YWRtaW46aW52ZXgyMDI2"; // admin:invex2026
     private static final String BASE_PATH = "/employees";
 
     @BeforeEach
@@ -39,14 +40,99 @@ class EmployeeControllerEndpointTest {
     }
 
     @Nested
-    @DisplayName("GET /employees Tests")
+    @DisplayName("Authentication Tests - /employees* requires auth (no @TestSecurity)")
+    class AuthenticationTests {
+
+        @Test
+        @DisplayName("POST /employees should return 401 without auth")
+        void createEmployee_unauthorized() {
+            given()
+                .contentType(ContentType.JSON)
+                .accept(ContentType.JSON)
+                .body("""
+                    {
+                        "firstName": "John",
+                        "middleName": "Michael",
+                        "paternalLastName": "Doe",
+                        "maternalLastName": "Smith",
+                        "age": 30,
+                        "gender": "Male",
+                        "birthDate": "15-05-1994",
+                        "position": "Software Engineer"
+                    }
+                    """)
+            .when()
+                .post(BASE_PATH)
+            .then()
+                .statusCode(401);
+        }
+
+        @Test
+        @DisplayName("GET /employees should return 401 without auth")
+        void getAllEmployees_unauthorized() {
+            given()
+                .accept(ContentType.JSON)
+            .when()
+                .get(BASE_PATH)
+            .then()
+                .statusCode(401);
+        }
+
+        @Test
+        @DisplayName("GET /employees/{id} should return 401 without auth")
+        void getEmployeeById_unauthorized() {
+            given()
+                .accept(ContentType.JSON)
+            .when()
+                .get(BASE_PATH + "/1")
+            .then()
+                .statusCode(401);
+        }
+
+        @Test
+        @DisplayName("PUT /employees/{id} should return 401 without auth")
+        void updateEmployee_unauthorized() {
+            given()
+                .contentType(ContentType.JSON)
+                .accept(ContentType.JSON)
+                .body("{\"firstName\": \"Test\"}")
+            .when()
+                .put(BASE_PATH + "/1")
+            .then()
+                .statusCode(401);
+        }
+
+        @Test
+        @DisplayName("DELETE /employees/{id} should return 401 without auth")
+        void deleteEmployee_unauthorized() {
+            given()
+            .when()
+                .delete(BASE_PATH + "/1")
+            .then()
+                .statusCode(401);
+        }
+
+        @Test
+        @DisplayName("GET /employees/search should return 401 without auth")
+        void searchEmployees_unauthorized() {
+            given()
+                .accept(ContentType.JSON)
+            .when()
+                .get(BASE_PATH + "/search?name=john")
+            .then()
+                .statusCode(401);
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /employees Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class GetAllEmployeesTests {
 
         @Test
         @DisplayName("Should return 200 OK with empty list when no employees")
         void getAllEmployees_emptyList() {
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH)
@@ -61,7 +147,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should return 200 OK with pagination headers")
         void getAllEmployees_paginationHeaders() {
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "?page=0&size=10")
@@ -74,7 +159,8 @@ class EmployeeControllerEndpointTest {
     }
 
     @Nested
-    @DisplayName("POST /employees Tests")
+    @DisplayName("POST /employees Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class CreateEmployeeTests {
 
         private static final String VALID_EMPLOYEE_JSON = """
@@ -119,7 +205,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should create single employee and return 201 Created")
         void createEmployee_single() {
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(VALID_EMPLOYEE_JSON)
@@ -139,7 +224,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should create multiple employees from JSON array and return 201 Created")
         void createEmployee_batch() {
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(VALID_EMPLOYEES_ARRAY_JSON)
@@ -170,7 +254,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -200,7 +283,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -231,7 +313,6 @@ class EmployeeControllerEndpointTest {
                 """.formatted(futureDate);
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -261,7 +342,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -291,7 +371,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -321,7 +400,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(invalidJson)
@@ -333,37 +411,11 @@ class EmployeeControllerEndpointTest {
                 .body("error", equalTo("VALIDATION_ERROR"))
                 .body("validationErrors.gender", not(empty()));
         }
-
-        @Test
-        @DisplayName("Should return 201 Created without auth in test environment (security disabled in tests)")
-        void createEmployee_unauthorized() {
-            // Note: Quarkus tests run with security disabled by default.
-            // In production, the endpoint requires authentication (as verified by other tests using AUTH header).
-            // The test environment has security disabled by default for easier testing.
-            given()
-                .contentType(ContentType.JSON)
-                .accept(ContentType.JSON)
-                .body("""
-                    {
-                        "firstName": "John",
-                        "middleName": "Michael",
-                        "paternalLastName": "Doe",
-                        "maternalLastName": "Smith",
-                        "age": 30,
-                        "gender": "Male",
-                        "birthDate": "15-05-1994",
-                        "position": "Software Engineer"
-                    }
-                    """)
-            .when()
-                .post(BASE_PATH)
-            .then()
-                .statusCode(201);
-        }
     }
 
     @Nested
-    @DisplayName("GET /employees/{id} Tests")
+    @DisplayName("GET /employees/{id} Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class GetEmployeeByIdTests {
 
         @Test
@@ -384,7 +436,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             Long id = given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(employeeJson)
@@ -398,7 +449,6 @@ class EmployeeControllerEndpointTest {
 
             // Now get the employee by ID
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/" + id)
@@ -414,7 +464,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should return 404 Not Found when employee does not exist")
         void getEmployeeById_notFound() {
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/999999")
@@ -426,7 +475,8 @@ class EmployeeControllerEndpointTest {
     }
 
     @Nested
-    @DisplayName("PUT /employees/{id} Tests")
+    @DisplayName("PUT /employees/{id} Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class UpdateEmployeeTests {
 
         @Test
@@ -447,7 +497,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             Long id = given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(createJson)
@@ -468,7 +517,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(updateJson)
@@ -499,7 +547,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(updateJson)
@@ -529,7 +576,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             Long id = given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(createJson)
@@ -549,7 +595,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(updateJson)
@@ -565,7 +610,8 @@ class EmployeeControllerEndpointTest {
     }
 
     @Nested
-    @DisplayName("DELETE /employees/{id} Tests")
+    @DisplayName("DELETE /employees/{id} Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class DeleteEmployeeTests {
 
         @Test
@@ -586,7 +632,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             Long id = given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)
                 .body(createJson)
@@ -600,7 +645,6 @@ class EmployeeControllerEndpointTest {
 
             // Delete the employee
             given()
-                .header("Authorization", AUTH)
             .when()
                 .delete(BASE_PATH + "/" + id)
             .then()
@@ -608,7 +652,6 @@ class EmployeeControllerEndpointTest {
 
             // Verify it's deleted
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/" + id)
@@ -620,7 +663,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should return 404 Not Found when deleting non-existent employee")
         void deleteEmployee_notFound() {
             given()
-                .header("Authorization", AUTH)
             .when()
                 .delete(BASE_PATH + "/999999")
             .then()
@@ -631,7 +673,8 @@ class EmployeeControllerEndpointTest {
     }
 
     @Nested
-    @DisplayName("GET /employees/search Tests")
+    @DisplayName("GET /employees/search Tests (authenticated)")
+    @TestSecurity(user = "admin", roles = {"admin"}, authorizationEnabled = false)
     class SearchEmployeeTests {
 
         @Test
@@ -676,19 +719,16 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .body(john)
             .when()
                 .post(BASE_PATH);
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .body(johnny)
             .when()
                 .post(BASE_PATH);
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .body(jane)
             .when()
@@ -696,7 +736,6 @@ class EmployeeControllerEndpointTest {
 
             // Search for "john" (case-insensitive)
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?name=john&page=0&size=20")
@@ -726,7 +765,6 @@ class EmployeeControllerEndpointTest {
                 """;
 
             given()
-                .header("Authorization", AUTH)
                 .contentType(ContentType.JSON)
                 .body(marie)
             .when()
@@ -734,7 +772,6 @@ class EmployeeControllerEndpointTest {
 
             // Search for "marie"
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?name=marie&page=0&size=20")
@@ -750,7 +787,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should return empty list when no matches")
         void searchByName_noMatches() {
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?name=nonexistent&page=0&size=20")
@@ -779,7 +815,6 @@ class EmployeeControllerEndpointTest {
                     }
                     """.formatted(i);
                 given()
-                    .header("Authorization", AUTH)
                     .contentType(ContentType.JSON)
                     .body(emp)
                 .when()
@@ -788,7 +823,6 @@ class EmployeeControllerEndpointTest {
 
             // Page 1: size 2
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?name=john&page=0&size=2")
@@ -799,7 +833,6 @@ class EmployeeControllerEndpointTest {
 
             // Page 2: size 2 (should have 1 remaining)
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?name=john&page=1&size=2")
@@ -813,7 +846,6 @@ class EmployeeControllerEndpointTest {
         @DisplayName("Should return 400 Bad Request when name parameter is missing")
         void searchByName_missingNameParam() {
             given()
-                .header("Authorization", AUTH)
                 .accept(ContentType.JSON)
             .when()
                 .get(BASE_PATH + "/search?page=0&size=20")
