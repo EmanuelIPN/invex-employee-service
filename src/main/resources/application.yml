@@ -1,0 +1,72 @@
+quarkus:
+  application:
+    name: invex-employee-service
+  log:
+    level: INFO
+    console:
+      enable: true
+      format: "%d{HH:mm:ss} %-5p [%c{2.}] %s%e%n"
+  datasource:
+    db-kind: h2
+    username: sa
+    password: ""
+    jdbc:
+      url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
+  hibernate-orm:
+    database:
+      generation: drop-and-create
+    log:
+      sql: true
+
+"%dev":
+  quarkus:
+    datasource:
+      db-kind: h2
+      username: sa
+      password: ""
+      jdbc:
+        url: jdbc:h2:mem:dev;DB_CLOSE_DELAY=-1
+    hibernate-orm:
+      database:
+        generation: drop-and-create
+      log:
+        sql: true
+
+"%test":
+  quarkus:
+    datasource:
+      db-kind: h2
+      username: sa
+      password: ""
+      jdbc:
+        url: jdbc:h2:mem:test;DB_CLOSE_DELAY=-1
+    hibernate-orm:
+      database:
+        generation: drop-and-create
+      log:
+        sql: false
+
+"%prod":
+  quarkus:
+    datasource:
+      db-kind: mysql
+      username: ${DB_USERNAME}
+      password: ${DB_PASSWORD}
+      jdbc:
+        url: ${DB_JDBC_URL}
+    hibernate-orm:
+      database:
+        generation: none
+      log:
+        sql: false
+
+  security:
+    basic-auth:
+      enabled: true
+    users:
+      admin: invex2026
+    roles-allowed:
+      "/q/health*": ""
+      "/q/openapi*": ""
+      "/q/swagger-ui*": ""
+      "/": ""
