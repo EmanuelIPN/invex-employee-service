@@ -45,6 +45,11 @@ quarkus:
         plain-text: true
         users:
           ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
+  # Liquibase configuration for dev/test (H2)
+  liquibase:
+    migrate-at-start: true
+    baseline-on-migrate: true
+    change-log: db/changelog/db.changelog-master.yml
 
 "%dev":
   quarkus:
@@ -78,6 +83,10 @@ quarkus:
           employees-auth:
             paths: "/employees*"
             policy: authenticated
+    liquibase:
+      migrate-at-start: true
+      baseline-on-migrate: true
+      change-log: db/changelog/db.changelog-master.yml
 
 "%test":
   quarkus:
@@ -111,6 +120,10 @@ quarkus:
           employees-auth:
             paths: "/employees*"
             policy: authenticated
+    liquibase:
+      migrate-at-start: true
+      baseline-on-migrate: true
+      change-log: db/changelog/db.changelog-master.yml
 
 "%prod":
   quarkus:
@@ -151,3 +164,8 @@ quarkus:
           plain-text: true
           users:
             ${ADMIN_USERNAME:admin}: ${ADMIN_PASSWORD:invex2026}
+    # Liquibase configuration for production (MySQL)
+    liquibase:
+      migrate-at-start: true
+      baseline-on-migrate: false
+      change-log: db/changelog/db.changelog-master.yml
